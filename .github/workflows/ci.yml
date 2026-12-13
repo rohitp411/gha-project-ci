@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v4
+      - name: setup python cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-
+      - name: install requirement packages.
+        run: python3 -m pip install -r requirements.txt
+      - name: compile step
+        run: python3 -m compileall -q -f pixelpost
+      - name: test step
+        run: python3 -m pytest --junitxml=pytest-results.xml
+      - name: upload file
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: pytest-results.xml
