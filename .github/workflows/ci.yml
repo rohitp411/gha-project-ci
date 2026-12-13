@@ -20,7 +20,7 @@ jobs:
       - name: test step
         run: python3 -m pytest --junitxml=pytest-results.xml
       - name: upload file
-        if: failure()
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: test-results
